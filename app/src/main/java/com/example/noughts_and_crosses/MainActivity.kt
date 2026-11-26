@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,7 +30,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import com.example.noughts_and_crosses.ui.theme.NoughtsandcrossesTheme
+
+private const val HOME_ROUTE = "home"
+private const val GAME_ROUTE = "game"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,9 +44,26 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             NoughtsandcrossesTheme {
+                val navController = rememberNavController()
+
                 Scaffold { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
-                        NoughtsAndCrossesGame()
+                        NavHost(
+                            navController = navController,
+                            startDestination = HOME_ROUTE
+                        ) {
+                            composable(HOME_ROUTE) {
+                                HomeScreen(
+                                    onStartGame = { navController.navigate(GAME_ROUTE) }
+                                )
+                            }
+
+                            composable(GAME_ROUTE) {
+                                NoughtsAndCrossesGame(
+                                    onBackHome = { navController.popBackStack() }
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -48,7 +72,29 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun NoughtsAndCrossesGame() {
+fun HomeScreen(onStartGame: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = "Noughts and Crosses",
+            fontSize = 36.sp,
+            fontWeight = FontWeight.ExtraBold,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        Button(onClick = onStartGame) {
+            Text(text = "Start Game", fontSize = 18.sp)
+        }
+    }
+}
+
+@Composable
+fun NoughtsAndCrossesGame(onBackHome: () -> Unit) {
     // 3x3 board represented as a flat list of 9 nullable strings ("X", "O", or null)
     var board by rememberSaveable { mutableStateOf(List<String?>(9) { null }) }
     var currentPlayer by rememberSaveable { mutableStateOf("X") }
@@ -114,6 +160,12 @@ fun NoughtsAndCrossesGame() {
             }
         ) {
             Text(text = "Restart Game", fontSize = 18.sp)
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Button(onClick = onBackHome) {
+            Text(text = "Back to Home", fontSize = 16.sp)
         }
     }
 }
